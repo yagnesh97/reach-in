@@ -1,6 +1,6 @@
 // Site-wide settings: update these two values before publishing.
 const SITE_CONFIG = {
-  supportEmail: "support@example.com",
+  supportEmail: "yagneshvakharia@protonmail.com",
   chromeStoreUrl: "https://chromewebstore.google.com/detail/reachin/nacijapnefpmnkpooemppnkejcobdhhl",
 };
 
