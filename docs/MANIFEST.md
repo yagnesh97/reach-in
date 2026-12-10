@@ -1,6 +1,6 @@
 # ReachIn Manifest Reference
 
-Complete reference for [`manifest.json`](../manifest.json).
+Complete reference for [`manifest.json`](../extension/manifest.json).
 
 ---
 

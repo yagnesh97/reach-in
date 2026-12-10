@@ -64,19 +64,18 @@ New to the project? Read in this order:
 
 ---
 
-## Cursor Rules
+## Claude Code Rules
 
-AI coding standards in `.cursor/rules/`:
+Always-on privacy, security and Web Store rules are in [`CLAUDE.md`](../CLAUDE.md). Path-scoped rules in `.claude/rules/`:
 
-| Rule | Scope |
-|------|-------|
-| [chrome-extension-architecture.mdc](../.cursor/rules/chrome-extension-architecture.mdc) | MV3 architecture boundaries |
-| [javascript-standards.mdc](../.cursor/rules/javascript-standards.mdc) | JavaScript conventions |
-| [chrome-api-usage.mdc](../.cursor/rules/chrome-api-usage.mdc) | Chrome API patterns |
-| [content-script.mdc](../.cursor/rules/content-script.mdc) | DOM interaction and selectors |
-| [security.mdc](../.cursor/rules/security.mdc) | Security requirements |
-| [privacy.mdc](../.cursor/rules/privacy.mdc) | Privacy and local-only processing |
-| [testing.mdc](../.cursor/rules/testing.mdc) | Manual testing standards |
+| Rule | Applies to |
+|------|-----------|
+| [extension-architecture.md](../.claude/rules/extension-architecture.md) | Extension JS, HTML, manifest |
+| [chrome-api-usage.md](../.claude/rules/chrome-api-usage.md) | Extension JS, manifest |
+| [content-script.md](../.claude/rules/content-script.md) | `content.js` |
+| [javascript-standards.md](../.claude/rules/javascript-standards.md) | Extension and website JS |
+| [testing.md](../.claude/rules/testing.md) | Extension |
+| [website.md](../.claude/rules/website.md) | Website |
 
 ---
 
@@ -97,7 +96,7 @@ Documentation updates are **mandatory** and part of the Definition of Done for a
 | New file or directory | `PROJECT_STRUCTURE.md` |
 | Bug or limitation discovered | `TECHNICAL_DEBT.md` |
 | User-facing feature change | `README.md` |
-| New coding pattern | `CODE_GUIDELINES.md`, relevant `.cursor/rules/*.mdc` |
+| New coding pattern | `CODE_GUIDELINES.md`, relevant `.claude/rules/*.md` |
 
 ### Documentation Impact Report
 

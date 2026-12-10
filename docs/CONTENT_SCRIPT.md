@@ -1,6 +1,6 @@
 # ReachIn Content Script
 
-Reference for [`assets/js/content.js`](../assets/js/content.js) — LinkedIn DOM interaction and email extraction.
+Reference for [`assets/js/content.js`](../extension/assets/js/content.js) — LinkedIn DOM interaction and email extraction.
 
 ---
 

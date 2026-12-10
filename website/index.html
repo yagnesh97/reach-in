@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReachIn — Turn LinkedIn post searches into outreach</title>
+  <meta name="description" content="ReachIn is a Chrome extension that collects publicly visible emails from LinkedIn post searches and helps you write outreach with Markdown templates and saved documents. Everything stays in your browser." />
+  <meta name="theme-color" content="#efeee9" />
+  <meta property="og:title" content="ReachIn — Turn LinkedIn post searches into outreach" />
+  <meta property="og:description" content="Collect public emails from LinkedIn post searches and draft outreach in one click. 100% local." />
+  <meta property="og:image" content="/assets/img/screenshot-1-collect.png" />
+  <link rel="icon" type="image/png" href="/assets/img/icon-32.png" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="sysbar">
+      <div class="container sysbar-inner mono">
+        <span><i class="dot" aria-hidden="true"></i>Status — runs locally</span>
+        <span class="hide-sm">Servers 0 · Analytics 0 · Accounts 0</span>
+        <span data-clock aria-hidden="true"></span>
+      </div>
+    </div>
+    <nav class="container nav" aria-label="Primary">
+      <a class="brand" href="/"><img src="/assets/img/icon-128.png" alt="" />ReachIn<span class="brand-tag mono">/ chrome ext.</span></a>
+      <ul class="nav-links">
+        <li class="hide-sm"><a href="#features"><span class="idx">01</span>Features</a></li>
+        <li><a href="/support"><span class="idx">02</span>Support</a></li>
+        <li class="hide-sm"><a href="/privacy"><span class="idx">03</span>Privacy</a></li>
+        <li><a class="btn btn-sm" data-store-link href="#">Add to Chrome<span class="btn-arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-meta mono" aria-hidden="true">
+          <span>[00] Index / ReachIn</span>
+          <span>Collect → Compose → Send</span>
+          <span>Local-first outreach</span>
+        </div>
+
+        <div class="hero-grid">
+          <h1 class="display">Turn LinkedIn post searches into <span class="accent">outreach</span><span class="cursor" aria-hidden="true"></span></h1>
+
+          <div class="hero-copy">
+            <p class="mono label hero-eyebrow"><span class="tick" aria-hidden="true"></span>Chrome extension · Free · 100% local</p>
+            <p class="lede">ReachIn collects publicly visible emails from LinkedIn post searches and helps you send polished outreach with templates, Markdown and your resume — without anything leaving your browser.</p>
+            <div class="hero-actions">
+              <a class="btn" data-store-link href="#">Add to Chrome — it's free<span class="btn-arrow" aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost" href="#how">See how it works<span class="btn-arrow" aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+
+          <aside class="hero-aside panel" aria-label="Extension specification">
+            <div class="panel-head"><span>proc / collect.run</span><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <ol class="log" data-log aria-hidden="true">
+              <li class="cmd">reachin collect "react developer, hiring"</li>
+              <li><span class="op">open</span>linkedin.com/search/results/content</li>
+              <li><span class="op">scroll</span>01/20 · posts 12</li>
+              <li class="hit"><span class="op">+ match</span>careers@example.com</li>
+              <li><span class="op">scroll</span>02/20 · posts 27</li>
+              <li class="hit"><span class="op">+ match</span>daniel.kim@example.com</li>
+              <li class="skip"><span class="op">– skip</span>hr@mycompany.com</li>
+              <li><span class="op">= dedupe</span>unique 14 · seen 3</li>
+              <li class="done"><span class="op">✓ draft</span>bcc 14 · intro.md <span class="caret"></span></li>
+            </ol>
+            <dl class="spec">
+              <div class="spec-row"><dt>Runtime</dt><dd>Your browser</dd></div>
+              <div class="spec-row"><dt>Servers</dt><dd class="zero">0</dd></div>
+              <div class="spec-row"><dt>Accounts</dt><dd>None required</dd></div>
+              <div class="spec-row"><dt>Output</dt><dd>Gmail · Outlook · Default mail</dd></div>
+              <div class="spec-row"><dt>Price</dt><dd>Free</dd></div>
+            </dl>
+          </aside>
+        </div>
+
+        <div class="pipeline-wrap reveal" aria-hidden="true">
+          <div class="pipeline-head mono"><span>Fig. 00 — Data flow</span><span>Browser-local · no network egress</span></div>
+          <ol class="pipeline">
+            <li class="node"><span class="node-k"><span>01</span><span>In</span></span><span class="node-v">Keywords<small>"react developer, hiring"</small></span></li>
+            <li class="node"><span class="node-k"><span>02</span><span>Open</span></span><span class="node-v">Post search<small>linkedin.com tab</small></span></li>
+            <li class="node"><span class="node-k"><span>03</span><span>Scroll</span></span><span class="node-v">Read posts<small>n × scrolls</small></span></li>
+            <li class="node"><span class="node-k"><span>04</span><span>Extract</span></span><span class="node-v">Public emails<small>visible text only</small></span></li>
+            <li class="node"><span class="node-k"><span>05</span><span>Filter</span></span><span class="node-v">Unique · exclude<small>by keyword</small></span></li>
+            <li class="node"><span class="node-k"><span>06</span><span>Out</span></span><span class="node-v">Draft in BCC<small>template + docs</small></span></li>
+          </ol>
+        </div>
+
+        <figure class="plate hero-shot reveal">
+          <figcaption><span>Fig. 01 — Collect</span><span>1280 × 800</span></figcaption>
+          <div class="plate-body">
+            <img src="/assets/img/screenshot-1-collect.png" alt="ReachIn popup showing emails collected from a LinkedIn post search" width="1280" height="800" />
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="section-idx mono"><b>01</b> / Capabilities</span>
+          <h2>Everything you need for outreach</h2>
+          <p>From finding the right people to sending a well-written email, in one small popup.</p>
+        </header>
+
+        <div class="matrix">
+          <article class="cell reveal">
+            <div class="cell-top mono"><span>F.01 — Collect</span>
+              <svg class="cell-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="17" cy="17" r="10"/><path d="M24.5 24.5 34 34"/><path d="M12 17h10M17 12v10" stroke-width="1"/></svg>
+            </div>
+            <h3>One-click collect</h3>
+            <p>Enter keywords, click Collect. ReachIn opens the search, scrolls the posts and gathers public emails.</p>
+          </article>
+          <article class="cell reveal">
+            <div class="cell-top mono"><span>F.02 — Compose</span>
+              <svg class="cell-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6h28v28H6z"/><path d="M11 13h6M11 19h18M11 24h18M11 29h11"/><path d="M24 10l3 6 3-6" stroke-width="1"/></svg>
+            </div>
+            <h3>Markdown templates</h3>
+            <p>Write once, reuse often. Bold, links and lists with a live preview and a full-page editor.</p>
+          </article>
+          <article class="cell reveal">
+            <div class="cell-top mono"><span>F.03 — Attach</span>
+              <svg class="cell-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 4h15l8 8v24H9z"/><path d="M24 4v8h8"/><path d="M14 20h12M14 25h12M14 30h7"/></svg>
+            </div>
+            <h3>Resume &amp; documents</h3>
+            <p>Keep your resume and other files in a local library and attach them to any template.</p>
+          </article>
+          <article class="cell reveal">
+            <div class="cell-top mono"><span>F.04 — Send</span>
+              <svg class="cell-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9h32v22H4z"/><path d="m4 9 16 13L36 9"/><path d="M4 31l12-11M36 31 24 20" stroke-width="1"/></svg>
+            </div>
+            <h3>Gmail, Outlook or default mail</h3>
+            <p>Open a ready-to-send draft with every collected email in BCC and your message filled in.</p>
+          </article>
+          <article class="cell reveal">
+            <div class="cell-top mono"><span>F.05 — Filter</span>
+              <svg class="cell-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 7h30L23 21v12l-6 3V21z"/><path d="M10 12h20" stroke-width="1"/></svg>
+            </div>
+            <h3>Unique emails &amp; filters</h3>
+            <p>Skip emails you've already collected and exclude addresses by keyword.</p>
+          </article>
+          <article class="cell reveal">
+            <div class="cell-top mono"><span>F.06 — Privacy</span>
+              <svg class="cell-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 18h24v17H8z"/><path d="M13 18v-6a7 7 0 0 1 14 0v6"/><path d="M20 24v5"/></svg>
+            </div>
+            <h3>Private by design</h3>
+            <p>No accounts, no analytics, no servers. Your data stays on your device.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="section section-dark">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="section-idx mono"><b>02</b> / Process</span>
+          <h2>How it works</h2>
+          <p>Three steps from search to sent.</p>
+        </header>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-no" aria-hidden="true">01</span>
+            <h3>Search</h3>
+            <p>Type what you're looking for, such as “react developer, hiring”, and click Collect.</p>
+            <div class="step-io mono" aria-hidden="true"><span>In: keywords</span><span>Out: search tab</span></div>
+          </li>
+          <li class="step reveal">
+            <span class="step-no" aria-hidden="true">02</span>
+            <h3>Collect</h3>
+            <p>ReachIn scrolls the LinkedIn post results and lists the public emails it finds.</p>
+            <div class="step-io mono" aria-hidden="true"><span>In: posts</span><span>Out: email list</span></div>
+          </li>
+          <li class="step reveal">
+            <span class="step-no" aria-hidden="true">03</span>
+            <h3>Reach out</h3>
+            <p>Pick a template, open the draft in your mail client and attach your documents.</p>
+            <div class="step-io mono" aria-hidden="true"><span>In: template</span><span>Out: draft</span></div>
+          </li>
+        </ol>
+
+        <div class="figures">
+          <figure class="plate reveal">
+            <figcaption><span>Fig. 02 — Template editor</span><span>Markdown · live preview</span></figcaption>
+            <div class="plate-body"><img src="/assets/img/screenshot-3-editor.png" alt="Markdown template editor with live preview" loading="lazy" width="1280" height="800" /></div>
+          </figure>
+          <figure class="plate reveal">
+            <figcaption><span>Fig. 03 — Documents</span><span>Local library</span></figcaption>
+            <div class="plate-body"><img src="/assets/img/screenshot-4-documents.png" alt="Document library and attachment picker" loading="lazy" width="1280" height="800" /></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section cta-section">
+      <div class="container">
+        <div class="cta reveal">
+          <span class="cta-label mono">03 / Install</span>
+          <h2>Start reaching out today</h2>
+          <div class="cta-side">
+            <p>Free, lightweight and private. Install in seconds.</p>
+            <a class="btn" data-store-link href="#">Add to Chrome<span class="btn-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/"><img src="/assets/img/icon-128.png" alt="" />ReachIn</a>
+          <p>Collect public emails from LinkedIn post searches and draft outreach in one click. 100% local.</p>
+        </div>
+        <div class="footer-col">
+          <span class="label mono">Index</span>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="#features">Features</a>
+            <a href="/support">Support</a>
+            <a href="/privacy">Privacy</a>
+            <a data-support-email href="#">Contact</a>
+          </nav>
+        </div>
+        <div class="footer-col">
+          <span class="label mono">System</span>
+          <span class="stat">Servers <b>0</b></span>
+          <span class="stat">Analytics <b>None</b></span>
+          <span class="stat">Storage <b>Local</b></span>
+        </div>
+      </div>
+      <div class="footer-base mono">
+        <span>© <span data-year></span> ReachIn</span>
+        <p class="disclaimer">ReachIn is an independent tool and is not affiliated with or endorsed by LinkedIn.</p>
+      </div>
+      <div class="wordmark" aria-hidden="true">ReachIn</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

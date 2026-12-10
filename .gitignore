@@ -41,3 +41,9 @@ out/
 .env
 .env.local
 .env.*.local
+
+# =========================
+# Packaged builds
+# =========================
+*.zip
+.vercel/

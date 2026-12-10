@@ -230,7 +230,7 @@ Minimum Chrome version: supports Manifest V3 (Chrome 88+).
 ### Reinstall
 
 1. Remove extension from `chrome://extensions`
-2. Load unpacked again from project directory
+2. Load unpacked again from the `extension/` folder
 3. All storage is cleared on uninstall
 
 ### Collection State Reset

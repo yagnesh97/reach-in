@@ -37,7 +37,7 @@ Guide for setting up, running, and debugging ReachIn during development.
 
 4. Click **Load unpacked**
 
-5. Select the project root directory (contains `manifest.json`)
+5. Select the `extension/` folder (contains `manifest.json`)
 
 6. Verify ReachIn appears in the extensions list with version 1.2.0
 
@@ -200,4 +200,4 @@ Content script changes require both extension reload and page refresh because th
 
 - [Operations — Troubleshooting](OPERATIONS.md)
 - [Architecture](ARCHITECTURE.md)
-- [Testing Cursor Rule](../.cursor/rules/testing.mdc)
+- [Testing rule](../.claude/rules/testing.md)

@@ -1,266 +1,171 @@
-# ReachIn Documentation Coverage Report
+# ReachIn Coverage Report
 
-Generated from full repository analysis. All behavior documented is verified against source code only.
+Inventory of what the extension declares and uses: permissions, Chrome APIs, contexts, messages, storage, UI surfaces and LinkedIn selectors. Code paths are relative to `extension/`.
 
----
-
-## Files Analyzed
-
-| File | Type | Lines | Status |
-|------|------|-------|--------|
-| `manifest.json` | Manifest V3 | 31 | Analyzed |
-| `popup.html` | HTML (popup UI) | ~190 | Analyzed |
-| `assets/js/popup.js` | JavaScript (popup logic) | ~870 | Analyzed |
-| `assets/js/outreach-templates.js` | JavaScript (outreach templates) | ~55 | Analyzed |
-| `assets/js/content.js` | JavaScript (content script) | 257 | Analyzed |
-| `assets/js/background.js` | JavaScript (service worker) | ~200 | Analyzed |
-| `assets/js/collection-utils.js` | JavaScript (shared helpers) | ~80 | Analyzed |
-| `assets/js/collection-flow-manager.js` | JavaScript (flow orchestrator) | ~400 | Analyzed |
-| `assets/css/popup.css` | CSS (theming/layout) | 591 | Analyzed |
-| `PRIVACY.md` | Privacy policy | 87 | Analyzed |
-| `README.md` | User documentation | 103 | Analyzed |
-| `.gitignore` | Git ignore | 44 | Analyzed |
-| `LICENSE` | MIT license | — | Noted |
-
-### Referenced but Missing
-
-| Path | Referenced In | Impact |
-|------|---------------|--------|
-| `assets/icons/icon-16.png` | `manifest.json` | Chrome Web Store packaging |
-| `assets/icons/icon-32.png` | `manifest.json` | Chrome Web Store packaging |
-| `assets/icons/icon-48.png` | `manifest.json` | Chrome Web Store packaging |
-| `assets/icons/icon-128.png` | `manifest.json` | Chrome Web Store packaging |
+_Last reviewed: December 2026, version 1.2.0._
 
 ---
 
-## Permissions Discovered
+## Summary
 
-| Permission | Declared In | Used By |
-|------------|-------------|---------|
-| `storage` | `manifest.json:6` | All JS modules (`chrome.storage.local`) |
-| `activeTab` | `manifest.json:6` | Implicit tab access on user gesture |
-| `scripting` | `manifest.json:6` | Declared; not used on smart collect path |
-
-### Implicit Host Access
-
-| Pattern | Mechanism | File |
-|---------|-----------|------|
-| `https://www.linkedin.com/*` | Content script `matches` | `manifest.json:27` |
-
-No explicit `host_permissions` declared. No `tabs` permission declared despite extensive `chrome.tabs.*` usage.
+| Area | Count |
+|------|-------|
+| Permissions | 4 (`storage`, `activeTab`, `tabs`, `scripting`) + 1 host pattern |
+| Execution contexts | 4 (popup, full-tab editor, service worker, content script) |
+| Message actions | 8 |
+| `chrome.storage.local` keys | 25 |
+| IndexedDB databases | 1 (`reachin-docs`) |
+| External network calls | 0 |
+| Third-party libraries | 0 |
+| Automated tests | 0 |
 
 ---
 
-## Chrome APIs Discovered
+## Permissions
 
-| API | Module(s) | Purpose |
-|-----|-----------|---------|
-| `chrome.runtime.onInstalled` | background | Default settings on install |
-| `chrome.runtime.onMessage` | background, content | Message routing |
-| `chrome.runtime.sendMessage` | popup, background | Popup → background smart collect |
-| `chrome.runtime.lastError` | popup, background | Error checking after API calls |
-| `chrome.storage.local.get` | all JS | Read persisted state |
-| `chrome.storage.local.set` | all JS | Write persisted state |
-| `chrome.storage.local.remove` | content | Clear `cachedEmails` |
-| `chrome.storage.local.clear` | popup | Clear all data (settings) |
-| `chrome.storage.local.getBytesInUse` | popup | Storage usage display |
-| `chrome.storage.onChanged` | background, popup | Flow state; scroll progress UI |
-| `chrome.tabs.sendMessage` | background | Background → content messaging |
-| `chrome.tabs.query` | popup, background | Active tab detection |
-| `chrome.tabs.get` | popup, background | Verify collection tab exists |
-| `chrome.tabs.create` | background | Open LinkedIn search tab; open mail draft |
-| `chrome.tabs.update` | background | Navigate to search URL |
-| `chrome.tabs.onUpdated` | background | Flow manager page-ready detection |
-| `chrome.tabs.onRemoved` | background | Collection tab cleanup |
-| `chrome.tabs.onActivated` | popup | Tab switch state reload |
-| `chrome.action.openPopup` | background | Best-effort popup reopen during flow |
+| Permission | Used by | Purpose |
+|------------|---------|---------|
+| `storage` | all contexts | Settings, history, templates, collection state, document metadata |
+| `activeTab` | popup | Work with the tab the user is on when they click Collect |
+| `tabs` | service worker, popup | Read tab URLs to find or detect LinkedIn; open, switch to and navigate the search tab; open drafts and the editor |
+| `scripting` | `collection-flow-manager.js` (`ensureContentScript`) | Inject the content script into a LinkedIn tab opened before install or update |
+| Host `https://www.linkedin.com/*` | manifest content script, `executeScript` | Run the collection script on LinkedIn |
 
-### Browser APIs (Non-Chrome)
-
-| API | Module | Purpose |
-|-----|--------|---------|
-| `navigator.clipboard.writeText` | popup | Copy emails to clipboard |
-| `window.matchMedia` | popup | System theme detection |
-| DOM APIs | content, popup | UI rendering, LinkedIn interaction |
-
-### APIs Not Used
-
-No `fetch`, `XMLHttpRequest`, WebSocket, or external network calls exist anywhere in the codebase.
+No `<all_urls>`, no optional permissions, no remote code.
 
 ---
 
-## Content Scripts Discovered
+## Execution Contexts
 
-| Script | Injection Method | Match Pattern |
-|--------|------------------|---------------|
-| `assets/js/content.js` | Manifest auto-inject | `https://www.linkedin.com/*` |
+| Context | Files | Role |
+|---------|-------|------|
+| Popup | `popup.html`, `popup.js`, `ui/*`, `markdown.js`, `attachments.js`, `mail-clients.js` | Collect form, results, outreach, history, documents, settings |
+| Full-tab editor | `editor.html`, `editor.js` (+ shared UI modules) | Template and document management in a tab |
+| Service worker | `background.js`, `collection-flow-manager.js`, `collection-utils.js`, `outreach-templates.js` | Collection flow, defaults, tab lifecycle, popup reopen |
+| Content script | `collection-utils.js`, `content.js` | LinkedIn DOM: search, scroll, expand, extract |
 
-Guarded by `window.__linkedinEmailCollectorInitialized` in `content.js`.
-
----
-
-## Service Workers Discovered
-
-| Script | Role |
-|--------|------|
-| `assets/js/background.js` | MV3 service worker — install defaults, tab lifecycle, popup auto-open |
-
-No separate background page. No offscreen documents.
+No options page, offscreen document or side panel.
 
 ---
 
-## Popup Pages Discovered
+## Chrome APIs Used
 
-| Page | Entry Point | Views |
-|------|-------------|-------|
-| `popup.html` | `manifest.json` → `action.default_popup` | Main, History, Settings |
+| API | Where | Purpose |
+|-----|-------|---------|
+| `runtime.onInstalled` | background | Install defaults |
+| `runtime.onMessage` / `sendMessage` | background, content, popup | Message routing |
+| `runtime.lastError` | background, flow manager, popup | Error checks |
+| `runtime.getURL` | popup | Open `editor.html` |
+| `storage.local.get` / `set` / `remove` / `clear` / `getBytesInUse` | all | State and settings |
+| `storage.onChanged` | background, content, popup, editor, doc-ui | Live sync between contexts |
+| `tabs.query` / `get` / `create` / `update` | flow manager, popup | Find, open, focus and navigate tabs; drafts |
+| `tabs.sendMessage` | flow manager | Messages to the content script |
+| `tabs.onUpdated` / `onRemoved` / `onActivated` | background, flow manager, popup | Page-ready detection, cleanup, tab switch |
+| `windows.update` | flow manager | Bring the LinkedIn window to front |
+| `scripting.executeScript` | flow manager | Probe and inject the content script |
+| `action.openPopup` | flow manager | Best-effort popup reopen |
 
-No dedicated options page.
+### Web APIs
 
----
+| API | Where | Purpose |
+|-----|-------|---------|
+| IndexedDB | `attachments.js` | Document file storage |
+| `navigator.clipboard.writeText` | popup, editor | Copy emails and plain text |
+| Clipboard `text/html` on paste | `md-editor.js` | Keep formatting of pasted text |
+| `DOMParser` | `markdown.js` | Convert pasted HTML to Markdown |
+| `document.execCommand("insertText")` | `md-editor.js` | Editor edits that keep undo history |
+| `URL.createObjectURL` | `doc-ui.js` | Document downloads |
+| `matchMedia` | popup, editor | System theme |
 
-## Storage Keys Discovered
+### Not used
 
-| Key | Type | Default | Written By | Read By |
-|-----|------|---------|------------|---------|
-| `theme` | `"system"\|"light"\|"dark"` | `"system"` | popup, background | popup |
-| `scrollSpeed` | `"1000"\|"2000"\|"3000"` | `"2000"` | popup, background | popup → content |
-| `autoNavigate` | boolean | `true` | — | **Removed** (always smart collect) |
-| `includeUnique` | boolean | `true` | popup, background | popup → background |
-| `preferredMailClient` | `"gmail"\|"outlook"\|"mailto"` | `"gmail"` | popup, background | popup |
-| `collectionFlowState` | string | `IDLE` | background | popup |
-| `collectionIntent` | object | — | background | background |
-| `collectionError` | string | — | background | popup |
-| `collectionState` | `"idle"\|"collecting"\|"completed"` | `"idle"` | background | popup (legacy) |
-| `keywords` | string | — | popup | popup |
-| `scrollCount` | string/number | `"20"` (HTML default) | popup | popup |
-| `excludeKeywords` | string | — | popup | popup |
-| `collectedEmails` | `string[]` | `[]` | background | popup |
-| `activeCollectionTabId` | number \| null | `null` | background | popup, background |
-| `currentTabUrl` | string | — | popup, background | background |
-| `history` | `HistoryItem[]` | `[]` | background | popup |
-| `statusText` | string | — | popup (write only) | never read |
-| `outreachTemplate` | string | `"jobApplication"` | popup, background | popup |
-| `outreachTemplates` | `TemplateItem[]` | seeded | popup, background | popup |
-| `generatedSubject` | string | `""` | popup | popup |
-| `generatedBody` | string | `""` | popup | popup |
-| `scrollProgress` | object | — | content | popup |
+No `fetch`, `XMLHttpRequest`, WebSocket, analytics, error reporting or CDN scripts.
 
 ---
 
-## Outreach UI Components
+## Message Actions
 
-| Element ID | Type | Purpose |
-|------------|------|---------|
-| `#outreachContainer` | panel | Outreach section wrapper |
-| `#outreachTemplate` | select | Template picker |
-| `#outreachSubject` | input | Email subject |
-| `#outreachBody` | textarea | Email body |
-| `#openDraftButton` | button | Open mail compose draft (Gmail/Outlook/mailto) |
-| `#preferredMailClient` | select | Default mail client setting |
-| `#defaultTemplateSelect` | select | Default outreach template |
-| `#unsavedIndicator` | indicator | Template editor dirty state |
-| `#toastContainer` | container | Toast notification stack |
-| `#appTitle` | button | Navigate to main view |
-| `#collectionFlowProgress` | stepper | 4-step smart collect progress |
-| `#scrollProgressContainer` | panel | Scroll progress wrapper |
-| `#scrollProgressFill` | div | Progress bar fill |
-| `#scrollProgressText` | div | Progress label |
-| `#templateManageSelect` | select | Settings template picker |
-| `#templateNameInput` | input | Template name editor |
-| `#templateSubjectInput` | input | Template subject editor |
-| `#templateBodyInput` | textarea | Template body editor |
-| `#saveTemplateButton` | button | Save template |
-| `#addTemplateButton` | button | Add new template |
-| `#deleteTemplateButton` | button | Delete custom template |
-| `#resetTemplateButton` | button | Reset built-in template |
+| Action | Direction | Purpose |
+|--------|-----------|---------|
+| `startSmartCollect` | popup → background | Start a collection with keywords and options |
+| `getCollectionFlow` | popup → background | Read the current flow state |
+| `resumeCollectionFlow` | popup → background | Resume waiting for the page after the popup reopens |
+| `openPopupOnTabReady` | popup → background | Reopen the popup when a tab finishes loading |
+| `searchPageReady` | content → background | Report that the search page loaded |
+| `checkSearchPageReady` | background → content | Ask whether the search results are ready for the keywords |
+| `updateSearchInput` | background → content | Put keywords into LinkedIn's search box |
+| `collectEmails` | background → content | Scroll, expand and extract; returns `{ emails, totalFound }` |
 
 ---
 
-## Message Channels Discovered
+## Storage
 
-| Action | Direction | Payload | Response | Status |
-|--------|-----------|---------|----------|--------|
-| `openPopupOnTabReady` | popup → background | `{ tabId }` | `{ success }` | Legacy (flow manager handles reopen) |
-| `startSmartCollect` | popup → background | `{ keywords, scrollCount, excludeKeywords, includeUnique }` | `{ success, error? }` | Active |
-| `getCollectionFlow` | popup → background | — | flow state snapshot | Active |
-| `updateState` | popup → background | `{ data: object }` | `{ success: true }` | **Unused** |
-| `getState` | popup → background | `{ keys?: string[] }` | storage data | **Unused** |
-| `collectEmails` | background → content | `{ scrollCount, scrollSpeed, excludeKeywords, includeUnique }` | `{ emails: string[] }` | Active |
-| `updateSearchInput` | background → content | `{ keywords: string }` | `{ success: boolean }` | Active |
-| `clearCache` | any → content | — | `{ success: true }` | **Unused** |
+### `chrome.storage.local`
 
----
+| Key | Purpose |
+|-----|---------|
+| `theme`, `scrollSpeed`, `includeUnique`, `preferredMailClient` | Settings (defaults set on install) |
+| `keywords`, `scrollCount`, `excludeKeywords` | Last collect form values |
+| `outreachTemplate`, `outreachTemplates` | Default template id and template list (with `attachmentIds`, `resumeLink`) |
+| `documents` | Document metadata (id, name, size, type) |
+| `history` | Past collections |
+| `cachedEmails` | Emails already collected, for unique mode |
+| `collectedEmails` | Latest results |
+| `collectionFlowState`, `collectionIntent`, `collectionState`, `collectionError`, `collectionNoEmails`, `collectionCompleteToast`, `collectionWatchToken` | Collection flow state, outcome messages, and a change signal for the content script |
+| `activeCollectionTabId`, `currentTabUrl` | Tab tracking |
+| `scrollProgress` | Live scroll progress |
+| `generatedSubject`, `generatedBody` | Legacy outreach fields (read only) |
 
-## LinkedIn Selectors Discovered
+Full schemas: [`STORAGE.md`](STORAGE.md).
 
-| Selector | Purpose | File |
-|----------|---------|------|
-| `.search-global-typeahead__input` | LinkedIn global search input | `content.js:47-48` |
-| `.search-global-typeahead__overlay` | Search suggestions overlay | `content.js:106-107` |
-| `button.see-more` | Expand truncated content | `content.js:139, 167` |
-| `button[aria-label*="see more"]` | Expand truncated content | `content.js:148, 175` |
-| `button[aria-label*="Show more"]` | Expand truncated content | `content.js:148, 175` |
-| `a[href^="mailto:"]` | Email extraction from links | `content.js:202` |
-| `document.body.innerText` + regex | Email extraction from text | `content.js:214-216` |
+### IndexedDB
 
----
+| Database | Store | Contents | Limits |
+|----------|-------|----------|--------|
+| `reachin-docs` | `files` | Document blobs keyed by id | 5 MB per file, 25 MB total; PDF, DOC, DOCX, TXT, PNG, JPG |
 
-## Documentation Generated
-
-| Document | Path |
-|----------|------|
-| Documentation Index | `docs/README.md` |
-| Architecture | `docs/ARCHITECTURE.md` |
-| Project Structure | `docs/PROJECT_STRUCTURE.md` |
-| Local Development | `docs/LOCAL_DEVELOPMENT.md` |
-| Manifest Reference | `docs/MANIFEST.md` |
-| Storage Design | `docs/STORAGE.md` |
-| Content Script | `docs/CONTENT_SCRIPT.md` |
-| UI and UX | `docs/UI_AND_UX.md` |
-| Privacy and Security | `docs/PRIVACY_AND_SECURITY.md` |
-| Operations | `docs/OPERATIONS.md` |
-| Business Logic | `docs/BUSINESS_LOGIC.md` |
-| Code Guidelines | `docs/CODE_GUIDELINES.md` |
-| Technical Debt | `docs/TECHNICAL_DEBT.md` |
-| Coverage Report | `docs/COVERAGE_REPORT.md` |
-
-## Cursor Rules Generated
-
-| Rule | Path |
-|------|------|
-| Chrome Extension Architecture | `.cursor/rules/chrome-extension-architecture.mdc` |
-| JavaScript Standards | `.cursor/rules/javascript-standards.mdc` |
-| Chrome API Usage | `.cursor/rules/chrome-api-usage.mdc` |
-| Content Script | `.cursor/rules/content-script.mdc` |
-| Security | `.cursor/rules/security.mdc` |
-| Privacy | `.cursor/rules/privacy.mdc` |
-| Testing | `.cursor/rules/testing.mdc` |
+"Clear All Data" clears `chrome.storage.local` and the `files` store.
 
 ---
 
-## UI Modules (Phase 1.5 + Smart Collect)
+## UI Surfaces
 
-| File | Purpose |
-|------|---------|
-| `assets/js/ui/icons.js` | Centralized SVG icon library (`Icons`, `renderIcon`, `createIconButton`) |
-| `assets/js/collection-utils.js` | Shared keyword/URL helpers + flow state constants |
-| `assets/js/collection-flow-manager.js` | Background collection orchestrator |
-| `assets/js/ui/toast.js` | Toast notifications (`showToast`) |
-| `assets/js/mail-clients.js` | Mail draft URL builders (`buildMailDraftUrl`) |
+| Surface | Main elements |
+|---------|---------------|
+| Popup — main | Keywords, scroll count, exclude, Collect, 4-step progress, scroll bar, results with copy |
+| Popup — outreach | Template select, subject, Markdown editor (B, I, link, lists, Edit/Preview, expand), attachment chips with tick and download, Download all icon, + picker, Open Draft, draft banner |
+| Popup — documents | Dropzone, document list (download, rename, delete), usage bar |
+| Popup — history | Expandable entries with copy and delete |
+| Popup — settings | Theme, scroll speed, unique emails, mail client, default template, template editor with attachments and resume link, storage usage, Clear All Data, About |
+| Attachment picker (modal) | Dropzone, searchable list, Attach N |
+| Full-tab editor | Templates tab (split editor and preview, attachments, resume link, copy plain text) and Documents tab |
 
 ---
 
-## Knowledge Gaps Requiring Human Clarification
+## LinkedIn Selectors
 
-1. **Icon assets** — `manifest.json` references four PNG icons under `assets/icons/` that are not present in the repository. Are they stored elsewhere, gitignored intentionally, or pending creation?
+| Selector | Purpose |
+|----------|---------|
+| `.search-global-typeahead__input` | Global search input |
+| `.search-global-typeahead__overlay` | Suggestion overlay |
+| `button.see-more`, `button[aria-label*="see more"]`, `button[aria-label*="Show more"]` | Expand truncated posts |
+| `a[href^="mailto:"]` | Emails in links |
+| `document.body.innerText` + email regex | Emails in text |
+| `main` | Scroll container (fallback `document.documentElement`) |
 
-2. **Chrome Web Store listing assets** — No store listing metadata, screenshots, support email, or hosted privacy policy URL in the repository.
+Details: [`CONTENT_SCRIPT.md`](CONTENT_SCRIPT.md).
 
-3. **LinkedIn Terms of Service** — README includes a usage notice but no formal legal review for Chrome Web Store submission.
+---
 
-4. **`tabs` permission** — Extension uses `chrome.tabs.query`, `chrome.tabs.get`, `chrome.tabs.create`, `chrome.tabs.update`, and tab event listeners without declaring the `tabs` permission. Confirm this is intentional and sufficient for target Chrome versions.
+## Gaps
 
-5. **README clone URL** — `README.md` contains placeholder `https://github.com/your-username/reachin.git`.
+| Gap | Notes |
+|-----|-------|
+| No automated tests | Manual checklist in `.claude/rules/testing.md` |
+| Selectors spread through `content.js` | Breaks when LinkedIn changes markup |
+| Long collections and service-worker shutdown | A collection already running isn't resumed if Chrome stops the worker |
+| Email false positives | Text like `name@2x.png` can match the email regex |
+| Draft URL limit | 7,000-character cap is an estimate; check Outlook and mailto with large lists |
+| Attachments are manual | Draft URLs can't carry files; users download and attach |
 
-6. **Dead message handlers** — `updateState`, `getState` (background) and `clearCache` (content) exist but have no callers. Intentional for future use or should be removed?
+See [`TECHNICAL_DEBT.md`](TECHNICAL_DEBT.md).

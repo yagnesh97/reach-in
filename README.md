@@ -54,6 +54,24 @@ For full details, see [`PRIVACY.md`](./PRIVACY.md).
 
 ---
 
+## 📁 Repository Layout
+
+```
+extension/     Chrome extension (load this folder unpacked; zip it for the Web Store)
+website/       Static website: home, support and privacy pages (deployed to Vercel)
+docs/          Technical documentation (code paths are relative to extension/)
+```
+
+To package for the Chrome Web Store, zip only the extension:
+
+```bash
+cd extension && zip -r ../reachin.zip . -x "*.DS_Store"
+```
+
+The website is deployed on Vercel with **Root Directory** set to `website`.
+
+---
+
 ## 📚 Documentation
 
 Engineering documentation and knowledge base: [`docs/README.md`](./docs/README.md)
@@ -74,14 +92,14 @@ Install the latest release from the [Chrome Web Store](https://chromewebstore.go
    ```bash
    git clone https://github.com/your-username/reachin.git
    ```
-2. Ensure icon assets exist under `assets/icons/` (required for Chrome Web Store; see [`docs/TECHNICAL_DEBT.md`](./docs/TECHNICAL_DEBT.md))
+2. Ensure icon assets exist under `extension/assets/icons/` (required for Chrome Web Store; see [`docs/TECHNICAL_DEBT.md`](./docs/TECHNICAL_DEBT.md))
 3. Open Chrome and go to:
    ```
    chrome://extensions
    ```
 4. Enable **Developer mode**
 5. Click **Load unpacked**
-6. Select the project directory
+6. Select the `extension/` folder
 
 See [`docs/LOCAL_DEVELOPMENT.md`](./docs/LOCAL_DEVELOPMENT.md) for debugging and testing workflows.
 

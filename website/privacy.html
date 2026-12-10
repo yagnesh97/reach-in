@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — ReachIn</title>
+  <meta name="description" content="ReachIn privacy policy: all data stays in your browser. No servers, no analytics, no tracking." />
+  <meta name="theme-color" content="#efeee9" />
+  <link rel="icon" type="image/png" href="/assets/img/icon-32.png" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="sysbar">
+      <div class="container sysbar-inner mono">
+        <span><i class="dot" aria-hidden="true"></i>Status — runs locally</span>
+        <span class="hide-sm">Servers 0 · Analytics 0 · Accounts 0</span>
+        <span data-clock aria-hidden="true"></span>
+      </div>
+    </div>
+    <nav class="container nav" aria-label="Primary">
+      <a class="brand" href="/"><img src="/assets/img/icon-128.png" alt="" />ReachIn<span class="brand-tag mono">/ chrome ext.</span></a>
+      <ul class="nav-links">
+        <li class="hide-sm"><a href="/#features"><span class="idx">01</span>Features</a></li>
+        <li><a href="/support"><span class="idx">02</span>Support</a></li>
+        <li class="hide-sm"><a href="/privacy" aria-current="page"><span class="idx">03</span>Privacy</a></li>
+        <li><a class="btn btn-sm" data-store-link href="#">Add to Chrome<span class="btn-arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <header class="page-header">
+        <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/">ReachIn</a><span class="sep">/</span><span>Doc 03</span><span class="sep">/</span><span>Privacy</span></nav>
+        <h1 class="display">Privacy Policy</h1>
+        <p class="mono">Last updated: December 2026</p>
+      </header>
+
+      <div class="doc-grid">
+        <aside class="doc-aside">
+          <div class="doc-aside-inner">
+            <dl class="spec">
+              <div class="spec-row"><dt>Servers</dt><dd class="zero">0</dd></div>
+              <div class="spec-row"><dt>Analytics</dt><dd>None</dd></div>
+              <div class="spec-row"><dt>Tracking</dt><dd>None</dd></div>
+              <div class="spec-row"><dt>Storage</dt><dd><code class="mono">chrome.storage.local</code> · IndexedDB</dd></div>
+            </dl>
+            <nav class="toc" data-toc hidden aria-label="On this page"><div class="toc-title mono">On this page</div></nav>
+          </div>
+        </aside>
+
+        <div class="doc-main">
+          <div class="prose" data-toc-source>
+            <h2>Overview</h2>
+            <p>ReachIn is a Chrome extension that collects <strong>publicly visible email addresses</strong> from LinkedIn search result pages and helps you write outreach emails. Your privacy is a core principle of the project.</p>
+
+            <h2>Data collection</h2>
+            <p>ReachIn does <strong>not</strong> collect or transmit any personal data to external servers. The extension processes the following data <strong>locally in your browser</strong>:</p>
+            <ul>
+              <li>Publicly visible email addresses found on LinkedIn pages</li>
+              <li>Search keywords you enter</li>
+              <li>Extension settings (theme, scroll speed, preferences)</li>
+              <li>Optional local history of collected emails</li>
+              <li>Email templates and documents (such as a resume) you choose to upload</li>
+            </ul>
+
+            <h2>Data storage</h2>
+            <ul>
+              <li>Settings, history and templates are stored with <code>chrome.storage.local</code>.</li>
+              <li>Uploaded documents are stored in the browser's IndexedDB. They are never uploaded or sent anywhere, and are saved to your Downloads folder only when you click Download.</li>
+              <li>All data remains on your device and can be cleared at any time from the extension's settings.</li>
+            </ul>
+            <p>No cloud storage or remote databases are used.</p>
+
+            <h2>Data sharing</h2>
+            <p>ReachIn does not:</p>
+            <ul>
+              <li>Sell data</li>
+              <li>Share data with third parties</li>
+              <li>Transmit data over the network</li>
+              <li>Use analytics or tracking services</li>
+              <li>Use advertising or marketing SDKs</li>
+            </ul>
+
+            <h2>Your control</h2>
+            <ul>
+              <li>Collection only starts after you click Collect.</li>
+              <li>Stored data can be viewed, copied or deleted at any time.</li>
+              <li>All local data can be cleared with one click from Settings.</li>
+            </ul>
+
+            <h2>Permissions</h2>
+            <ul>
+              <li><strong>storage</strong> — to save settings, history and templates</li>
+              <li><strong>activeTab</strong> — to work with the LinkedIn tab you are using</li>
+              <li><strong>tabs</strong> — to read tab URLs and open or switch to the LinkedIn search tab</li>
+              <li><strong>scripting</strong> — to add the collection script to a LinkedIn tab that was open before the extension was installed or updated</li>
+              <li><strong>Host access to linkedin.com</strong> — to run the collection script on LinkedIn search pages</li>
+            </ul>
+            <p>The extension does not run background scraping or monitor your browsing.</p>
+
+            <h2>Third-party websites</h2>
+            <p>ReachIn works on LinkedIn pages but is <strong>not affiliated with or endorsed by LinkedIn</strong>. You are responsible for complying with LinkedIn's terms of service and the privacy and anti-spam laws that apply to you.</p>
+
+            <h2>Changes to this policy</h2>
+            <p>Any changes will be posted on this page with an updated date.</p>
+
+            <h2>Contact</h2>
+            <p>Questions about privacy? Email <a class="inline-link" data-support-email data-show-email href="#">support</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/"><img src="/assets/img/icon-128.png" alt="" />ReachIn</a>
+          <p>Collect public emails from LinkedIn post searches and draft outreach in one click. 100% local.</p>
+        </div>
+        <div class="footer-col">
+          <span class="label mono">Index</span>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="/">Home</a>
+            <a href="/support">Support</a>
+            <a href="/privacy">Privacy</a>
+            <a data-support-email href="#">Contact</a>
+          </nav>
+        </div>
+        <div class="footer-col">
+          <span class="label mono">System</span>
+          <span class="stat">Servers <b>0</b></span>
+          <span class="stat">Analytics <b>None</b></span>
+          <span class="stat">Storage <b>Local</b></span>
+        </div>
+      </div>
+      <div class="footer-base mono">
+        <span>© <span data-year></span> ReachIn</span>
+        <p class="disclaimer">ReachIn is an independent tool and is not affiliated with or endorsed by LinkedIn.</p>
+      </div>
+      <div class="wordmark" aria-hidden="true">ReachIn</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>
