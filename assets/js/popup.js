@@ -2,6 +2,16 @@
 document.addEventListener("DOMContentLoaded", () => {
   const collectButton = document.getElementById("collectButton");
   const copyButton = document.getElementById("copyButton");
+  const documentsButton = document.getElementById("documentsButton");
+  const backFromDocuments = document.getElementById("backFromDocuments");
+  const documentsView = document.getElementById("documentsView");
+  const outreachAttachments = document.getElementById("outreachAttachments");
+  const outreachAttachmentChips = document.getElementById("outreachAttachmentChips");
+  const downloadAllButton = document.getElementById("downloadAllButton");
+  const draftBanner = document.getElementById("draftBanner");
+  const draftBannerMessage = document.getElementById("draftBannerMessage");
+  let draftTabId = null;
+  const templateResumeLinkInput = document.getElementById("templateResumeLinkInput");
   const historyButton = document.getElementById("historyButton");
   const settingsButton = document.getElementById("settingsButton");
   const backFromHistory = document.getElementById("backFromHistory");
@@ -27,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const outreachSubjectInput = document.getElementById("outreachSubject");
   const outreachBodyInput = document.getElementById("outreachBody");
   const openDraftButton = document.getElementById("openDraftButton");
+  const addAttachmentsButton = document.getElementById("addAttachmentsButton");
 
   const mainView = document.getElementById("mainView");
   const historyView = document.getElementById("historyView");
@@ -59,6 +70,18 @@ document.addEventListener("DOMContentLoaded", () => {
   let outreachTemplates = [];
   let preferredMailClient = MAIL_CLIENTS.gmail;
   let templateEditorBaseline = null;
+  let untickedAttachmentIds = new Set();
+  const templateAttachmentField = createAttachmentField(
+    document.getElementById("templateAttachments"),
+    { onChange: () => updateDirtyState() }
+  );
+  createDocumentsPanel(document.getElementById("documentsPanel"));
+  const outreachBodyEditor = createMarkdownEditor(outreachBodyInput, {
+    onExpand: () => openFullEditor(outreachTemplateSelect.value),
+  });
+  const templateBodyEditor = createMarkdownEditor(templateBodyInput, {
+    onExpand: () => openFullEditor(templateManageSelect.value),
+  });
 
   const placeholders = [
     "python, mumbai, hiring",
@@ -87,6 +110,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function initStaticIcons() {
     document.getElementById("appTitleIcon").appendChild(renderIcon(Icons.home));
+    documentsButton.appendChild(renderIcon(Icons.paperclip));
+    backFromDocuments.appendChild(renderIcon(Icons.back));
+    downloadAllButton.appendChild(renderIcon(Icons.download));
+    addAttachmentsButton.appendChild(renderIcon(Icons.plus));
+    document.getElementById("draftBannerIcon").appendChild(renderIcon(Icons.paperclip));
+    document.getElementById("draftBannerDismiss").appendChild(renderIcon(Icons.x));
     historyButton.appendChild(renderIcon(Icons.history));
     settingsButton.appendChild(renderIcon(Icons.settings));
     backFromHistory.appendChild(renderIcon(Icons.back));
@@ -216,9 +245,10 @@ document.addEventListener("DOMContentLoaded", () => {
   clearStorageButton.addEventListener("click", () => {
     if (
       confirm(
-        "This will clear all data including history and cached emails. Continue?"
+        "This will clear all data including history, cached emails, templates and uploaded documents. Continue?"
       )
     ) {
+      DocStore.clearFiles();
       chrome.storage.local.clear(() => {
         chrome.storage.local.set({
           theme: "system",
@@ -296,6 +326,8 @@ document.addEventListener("DOMContentLoaded", () => {
           generatedBody = data.generatedBody || "";
           outreachSubjectInput.value = generatedSubject;
           outreachBodyInput.value = generatedBody;
+          outreachBodyEditor.refresh();
+          renderOutreachAttachments();
 
           if (!generatedSubject && !generatedBody) {
             applySelectedTemplate(false);
@@ -463,6 +495,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function noEmailsMessage(value) {
+    return typeof value === "string" ? value : "No emails found on this page.";
+  }
+
   function handleCollectionStorageChanges(changes) {
     if (changes.collectionFlowState) {
       const flowState = changes.collectionFlowState.newValue;
@@ -485,7 +521,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 collectedEmails = data.collectedEmails;
                 displayEmails(collectedEmails);
               } else if (changes.collectionNoEmails?.newValue) {
-                updateStatus("No emails found on this page.");
+                updateStatus(noEmailsMessage(changes.collectionNoEmails.newValue));
               }
               chrome.storage.local.set({ collectionNoEmails: false });
             });
@@ -514,7 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (changes.collectionNoEmails?.newValue) {
-      updateStatus("No emails found on this page.");
+      updateStatus(noEmailsMessage(changes.collectionNoEmails.newValue));
       chrome.storage.local.set({ collectionNoEmails: false });
     }
 
@@ -536,12 +572,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function setupEventListeners() {
     collectButton.addEventListener("click", handleCollect);
     copyButton.addEventListener("click", handleCopy);
+    documentsButton.addEventListener("click", () => switchView("documents"));
+    backFromDocuments.addEventListener("click", () => switchView("main"));
+    downloadAllButton.addEventListener("click", downloadTickedAttachments);
+    document.getElementById("draftBannerDownload").addEventListener("click", downloadTickedAttachments);
+    document.getElementById("draftBannerDismiss").addEventListener("click", hideDraftBanner);
+    document.getElementById("draftBannerGo").addEventListener("click", goToDraft);
+    templateResumeLinkInput.addEventListener("input", updateDirtyState);
     historyButton.addEventListener("click", () => switchView("history"));
     settingsButton.addEventListener("click", () => switchView("settings"));
     backFromHistory.addEventListener("click", () => switchView("main"));
     backFromSettings.addEventListener("click", () => switchView("main"));
     appTitle.addEventListener("click", () => switchView("main"));
     openDraftButton.addEventListener("click", openMailDraft);
+    addAttachmentsButton.addEventListener("click", openOutreachAttachmentPicker);
     outreachTemplateSelect.addEventListener("change", () =>
       applySelectedTemplate(true)
     );
@@ -564,7 +608,8 @@ document.addEventListener("DOMContentLoaded", () => {
   /* =============== COLLECT EMAILS =============== */
   function handleCollect() {
     const keywords = keywordsInput.value.trim();
-    const scrollCount = parseInt(scrollCountInput.value || "20", 10);
+    const scrollCount = normalizeScrollCount(scrollCountInput.value);
+    scrollCountInput.value = scrollCount;
     const excludeKeywords = excludeKeywordsInput.value.trim();
 
     hideResults();
@@ -621,7 +666,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setButtonIcon(copyButton, Icons.copy);
         copyButton.classList.remove("is-success");
       }, 1500);
-    });
+    }).catch(() => updateStatus("Could not copy to clipboard"));
   }
 
   /* =============== HISTORY =============== */
@@ -734,7 +779,7 @@ document.addEventListener("DOMContentLoaded", () => {
           setButtonIcon(copyBtn, Icons.copy);
           copyBtn.classList.remove("is-success");
         }, 1500);
-      });
+      }).catch(() => showToast("Could not copy to clipboard", "error"));
     });
 
     deleteBtn.addEventListener("click", () => {
@@ -766,8 +811,12 @@ document.addEventListener("DOMContentLoaded", () => {
     mainView.classList.add("hidden");
     historyView.classList.add("hidden");
     settingsView.classList.add("hidden");
+    documentsView.classList.add("hidden");
 
     switch (view) {
+      case "documents":
+        documentsView.classList.remove("hidden");
+        break;
       case "history":
         historyView.classList.remove("hidden");
         loadHistory();
@@ -854,9 +903,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!template) return;
 
     generatedSubject = template.subject;
-    generatedBody = template.body;
+    generatedBody = withResumeLink(template);
     outreachSubjectInput.value = generatedSubject;
     outreachBodyInput.value = generatedBody;
+    outreachBodyEditor.refresh();
 
     const payload = { generatedSubject, generatedBody };
     if (persistTemplate) {
@@ -864,13 +914,142 @@ document.addEventListener("DOMContentLoaded", () => {
       defaultTemplateSelect.value = templateId;
     }
     chrome.storage.local.set(payload);
+    untickedAttachmentIds = new Set();
+    hideDraftBanner();
+    renderOutreachAttachments();
   }
+
+  function withResumeLink(template) {
+    const link = (template.resumeLink || "").trim();
+    if (!/^https?:\/\/\S+$/i.test(link)) return template.body;
+    const safe = link.replace(/\)/g, "%29");
+    return `${template.body}\n\nResume: [${safe}](${safe})`;
+  }
+
+  /* =============== OUTREACH ATTACHMENTS =============== */
+  async function renderOutreachAttachments() {
+    const template = getTemplateById(outreachTemplateSelect.value);
+    const library = await DocStore.list();
+    const docs = (template?.attachmentIds || [])
+      .map((id) => library.find((d) => d.id === id))
+      .filter(Boolean);
+
+    outreachAttachmentChips.innerHTML = "";
+    downloadAllButton.classList.toggle("hidden", docs.length === 0);
+    if (!docs.length) {
+      const empty = document.createElement("span");
+      empty.className = "attachment-empty";
+      empty.textContent = "No documents attached. Click + to upload or choose files.";
+      outreachAttachmentChips.appendChild(empty);
+      return;
+    }
+
+    docs.forEach((doc) => {
+      const chip = document.createElement("label");
+      chip.className = "attachment-chip" + (untickedAttachmentIds.has(doc.id) ? " is-off" : "");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = !untickedAttachmentIds.has(doc.id);
+      box.addEventListener("change", () => {
+        if (box.checked) untickedAttachmentIds.delete(doc.id);
+        else untickedAttachmentIds.add(doc.id);
+        chip.classList.toggle("is-off", !box.checked);
+        updateDownloadAllLabel(docs);
+      });
+      const name = document.createElement("span");
+      name.className = "chip-name";
+      name.textContent = doc.name;
+      name.title = `${doc.name} (${DocStore.formatBytes(doc.size)})`;
+      const download = createIconButton(Icons.download, {
+        label: `Download ${doc.name}`,
+        className: "chip-download",
+      });
+      download.addEventListener("click", (e) => {
+        e.preventDefault();
+        downloadDocument(doc.id);
+      });
+      chip.append(box, docBadge(doc.name), name, download);
+      outreachAttachmentChips.appendChild(chip);
+    });
+    updateDownloadAllLabel(docs);
+  }
+
+  function getTickedAttachmentIds() {
+    const template = getTemplateById(outreachTemplateSelect.value);
+    return (template?.attachmentIds || []).filter(
+      (id) => !untickedAttachmentIds.has(id)
+    );
+  }
+
+  function showDraftBanner() {
+    draftBanner.classList.remove("hidden");
+    updateDraftBannerMessage(getTickedAttachmentIds().length);
+    outreachAttachments.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function hideDraftBanner() {
+    draftBanner.classList.add("hidden");
+  }
+
+  function updateDraftBannerMessage(count) {
+    if (draftBanner.classList.contains("hidden")) return;
+    if (!count) {
+      hideDraftBanner();
+      return;
+    }
+    draftBannerMessage.textContent =
+      `Draft opened in a new tab. Download the ${count} file${count === 1 ? "" : "s"} below, ` +
+      `then attach ${count === 1 ? "it" : "them"} in your draft — it can't be added automatically.`;
+  }
+
+  function goToDraft() {
+    if (draftTabId == null) return;
+    chrome.tabs.update(draftTabId, { active: true }, () => {
+      if (chrome.runtime.lastError) {
+        showToast("The draft tab was closed", "error");
+        draftTabId = null;
+        hideDraftBanner();
+      }
+    });
+  }
+
+  function updateDownloadAllLabel(docs) {
+    const count = docs.filter((d) => !untickedAttachmentIds.has(d.id)).length;
+    updateDraftBannerMessage(count);
+    const label = count ? `Download all (${count})` : "Download all";
+    downloadAllButton.title = label;
+    downloadAllButton.setAttribute("aria-label", label);
+    downloadAllButton.disabled = count === 0;
+  }
+
+  // Attach documents to the selected template without leaving Outreach.
+  function openOutreachAttachmentPicker() {
+    const template = getTemplateById(outreachTemplateSelect.value);
+    if (!template) return;
+    openAttachmentPicker({
+      selectedIds: template.attachmentIds || [],
+      onConfirm: (ids) => {
+        template.attachmentIds = ids;
+        chrome.storage.local.set({ outreachTemplates });
+      },
+    });
+  }
+
+  async function downloadTickedAttachments() {
+    const ids = getTickedAttachmentIds();
+    if (!ids.length) return;
+    const count = await downloadDocuments(ids);
+    if (count) showToast(`${count} file${count === 1 ? "" : "s"} downloaded`, "success");
+  }
+
 
   function getEditorValues() {
     return {
       name: templateNameInput.value,
       subject: templateSubjectInput.value,
       body: templateBodyInput.value,
+      attachmentIds: JSON.stringify(templateAttachmentField.getIds()),
+      resumeLink: templateResumeLinkInput.value.trim(),
     };
   }
 
@@ -890,7 +1069,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const isDirty =
       current.name !== templateEditorBaseline.name ||
       current.subject !== templateEditorBaseline.subject ||
-      current.body !== templateEditorBaseline.body;
+      current.body !== templateEditorBaseline.body ||
+      current.attachmentIds !== templateEditorBaseline.attachmentIds ||
+      current.resumeLink !== templateEditorBaseline.resumeLink;
 
     saveTemplateButton.disabled = !isDirty;
     unsavedIndicator.classList.toggle("hidden", !isDirty);
@@ -903,6 +1084,9 @@ document.addEventListener("DOMContentLoaded", () => {
     templateNameInput.value = template.name;
     templateSubjectInput.value = template.subject;
     templateBodyInput.value = template.body;
+    templateBodyEditor.refresh();
+    templateAttachmentField.setIds(template.attachmentIds || []);
+    templateResumeLinkInput.value = template.resumeLink || "";
     resetTemplateEditorBaseline();
   }
 
@@ -925,6 +1109,11 @@ document.addEventListener("DOMContentLoaded", () => {
       updateStatus("Template name, subject, and body are required.");
       return;
     }
+    const resumeLink = templateResumeLinkInput.value.trim();
+    if (resumeLink && !/^https?:\/\/\S+$/i.test(resumeLink)) {
+      updateStatus("Resume link must start with http:// or https://");
+      return;
+    }
 
     const index = outreachTemplates.findIndex(
       (template) => template.id === templateId
@@ -936,6 +1125,8 @@ document.addEventListener("DOMContentLoaded", () => {
       name,
       subject,
       body,
+      attachmentIds: templateAttachmentField.getIds(),
+      resumeLink,
     };
 
     chrome.storage.local.set({ outreachTemplates }, () => {
@@ -957,6 +1148,8 @@ document.addEventListener("DOMContentLoaded", () => {
       name: "New Template",
       subject: "",
       body: "",
+      attachmentIds: [],
+      resumeLink: "",
       builtIn: false,
     };
 
@@ -1021,7 +1214,11 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     if (index === -1) return;
 
-    outreachTemplates[index] = { ...defaultTemplate };
+    outreachTemplates[index] = {
+      ...defaultTemplate,
+      attachmentIds: outreachTemplates[index].attachmentIds || [],
+      resumeLink: outreachTemplates[index].resumeLink || "",
+    };
 
     chrome.storage.local.set({ outreachTemplates }, () => {
       loadTemplateIntoEditor(templateId);
@@ -1036,22 +1233,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const subject = outreachSubjectInput.value.trim();
-    const body = outreachBodyInput.value.trim();
+    const body = Markdown.toPlainText(outreachBodyInput.value).trim();
 
     if (!subject || !body) {
       updateStatus("Subject and message are required");
       return;
     }
 
-    const draftUrl = buildMailDraftUrl(preferredMailClient, {
+    const draft = buildMailDraftUrlLimited(preferredMailClient, {
       bcc: collectedEmails,
       subject,
       body,
     });
 
-    chrome.tabs.create({ url: draftUrl });
-    showToast("Draft opened", "success");
+    const attachCount = getTickedAttachmentIds().length;
+    // With attachments, keep the popup open (a foreground tab would close it) so
+    // the banner with the download buttons stays visible.
+    chrome.tabs.create({ url: draft.url, active: attachCount === 0 }, (tab) => {
+      draftTabId = tab?.id ?? null;
+    });
+    if (attachCount) showDraftBanner();
+    if (draft.included < draft.total) {
+      showToast(`Draft has ${draft.included} of ${draft.total} recipients — use Copy for the rest`, "success");
+    } else {
+      showToast(
+        attachCount
+          ? `Draft opened in a new tab — attach ${attachCount} file${attachCount === 1 ? "" : "s"}`
+          : "Draft opened",
+        "success"
+      );
+    }
     updateStatus("");
+  }
+
+  function openFullEditor(id) {
+    const url = chrome.runtime.getURL(
+      "editor.html" + (id ? "?id=" + encodeURIComponent(id) : "")
+    );
+    chrome.tabs.create({ url });
   }
 
   function saveOutreachEdits() {
@@ -1093,6 +1312,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function setupStorageListener() {
     chrome.storage.onChanged.addListener((changes, namespace) => {
       if (namespace !== "local") return;
+      if (changes[DocStore.META_KEY] || changes.outreachTemplates) {
+        renderOutreachAttachments();
+      }
       handleCollectionStorageChanges(changes);
     });
   }
@@ -1108,6 +1330,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function hideResults() {
+    hideDraftBanner();
     resultContainer.classList.add("hidden");
     outreachContainer.classList.add("hidden");
     collectedEmails = [];

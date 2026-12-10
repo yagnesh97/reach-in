@@ -15,6 +15,13 @@
     }
   });
 
+  // Keep the in-memory cache in sync (e.g. "Clear All Data", other tabs)
+  chrome.storage.onChanged.addListener(function (changes, area) {
+    if (area === "local" && changes.cachedEmails) {
+      cachedEmails = new Set(changes.cachedEmails.newValue || []);
+    }
+  });
+
   // Listen for messages from the popup
   chrome.runtime.onMessage.addListener(function (
     request,
@@ -30,10 +37,6 @@
         sendResponse
       );
       return true; // Indicates we will respond asynchronously
-    } else if (request.action === "clearCache") {
-      cachedEmails.clear();
-      chrome.storage.local.remove(["cachedEmails"]);
-      sendResponse({ success: true });
     } else if (request.action === "updateSearchInput") {
       const success = updateLinkedInSearch(request.keywords);
       sendResponse({ success: success });
@@ -45,33 +48,7 @@
   });
 
   function getUrlSearchKeywords() {
-    try {
-      const params = new URL(window.location.href).searchParams;
-      const keywords = params.get("keywords");
-      if (!keywords) return "";
-      return decodeURIComponent(keywords.replace(/\+/g, " "));
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function normalizeKeywordsForComparison(keywords) {
-    if (!keywords) return [];
-    return keywords
-      .replace(/"/g, "")
-      .replace(/\s+AND\s+/gi, ",")
-      .split(",")
-      .map((k) => k.trim().toLowerCase())
-      .filter(Boolean)
-      .sort();
-  }
-
-  function keywordsMatch(urlKeywords, processedKeywords) {
-    const fromUrl = normalizeKeywordsForComparison(urlKeywords);
-    const expected = normalizeKeywordsForComparison(processedKeywords);
-    if (fromUrl.length === 0 || expected.length === 0) return false;
-    if (fromUrl.length !== expected.length) return false;
-    return fromUrl.every((k, i) => k === expected[i]);
+    return getCurrentSearchKeywords(window.location.href);
   }
 
   function isSearchPageDomReady() {
@@ -326,9 +303,11 @@
       }
 
       chrome.storage.local.remove("scrollProgress");
-      callback({ emails: emails });
+      callback({ emails: emails, totalFound: lastFoundTotal });
     }, 2000);
   }
+
+  let lastFoundTotal = 0;
 
   function extractEmails(excludeKeywords, includeUnique) {
     const foundEmails = new Set();
@@ -347,7 +326,7 @@
 
     // Extract emails from text content
     const allText = document.body.innerText;
-    const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
+    const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
     const matchedEmails = allText.match(emailRegex) || [];
 
     matchedEmails.forEach((email) => {
@@ -362,6 +341,7 @@
 
     // Filter out already cached emails if uniqueness is required
     let resultEmails = [...foundEmails];
+    lastFoundTotal = resultEmails.length;
     if (includeUnique) {
       resultEmails = resultEmails.filter((email) => !cachedEmails.has(email));
 
@@ -384,7 +364,7 @@
     }
 
     return excludeKeywords.some((keyword) => {
-      const trimmedKeyword = keyword.trim();
+      const trimmedKeyword = keyword.trim().toLowerCase();
       return trimmedKeyword && email.includes(trimmedKeyword);
     });
   }

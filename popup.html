@@ -16,6 +16,7 @@
         <span>ReachIn</span>
       </button>
       <div class="header-actions">
+        <button id="documentsButton" class="btn btn-icon" type="button" aria-label="Documents" title="Documents"></button>
         <button id="historyButton" class="btn btn-icon" type="button" aria-label="View History" title="View History"></button>
         <button id="settingsButton" class="btn btn-icon" type="button" aria-label="Settings" title="Settings"></button>
       </div>
@@ -99,9 +100,31 @@
             <input type="text" id="outreachSubject" />
           </div>
           <div class="form-group">
-            <label for="outreachBody">Message</label>
+            <label for="outreachBody">Message (Markdown)</label>
             <textarea id="outreachBody" rows="8"></textarea>
           </div>
+          <div id="outreachAttachments" class="outreach-attachments">
+            <div id="draftBanner" class="draft-banner hidden" role="status">
+              <div class="draft-banner-text">
+                <span id="draftBannerIcon"></span>
+                <span id="draftBannerMessage"></span>
+                <button id="draftBannerDismiss" class="chip-remove" type="button" aria-label="Dismiss" title="Dismiss"></button>
+              </div>
+              <div class="draft-banner-actions">
+                <button id="draftBannerDownload" class="btn btn-primary" type="button">Download all</button>
+                <button id="draftBannerGo" class="btn btn-secondary" type="button">Go to draft</button>
+              </div>
+            </div>
+            <div class="attachment-header">
+              <label>Attachments</label>
+              <div class="attachment-header-actions">
+                <button id="downloadAllButton" class="btn btn-icon hidden" type="button"></button>
+                <button id="addAttachmentsButton" class="btn btn-icon" type="button" aria-label="Add documents" title="Add or upload documents"></button>
+              </div>
+            </div>
+            <div id="outreachAttachmentChips" class="attachment-chips"></div>
+          </div>
+          <div class="input-hint outreach-hint">Open Draft inserts the message as plain text.</div>
           <div class="outreach-actions">
             <button id="openDraftButton" class="btn btn-primary btn-block" type="button">
               <span id="openDraftIcon"></span>
@@ -110,6 +133,15 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Documents View -->
+    <div id="documentsView" class="view hidden">
+      <div class="view-header">
+        <button id="backFromDocuments" class="btn btn-icon" type="button" aria-label="Back to main" title="Back to main"></button>
+        <h3>Documents</h3>
+      </div>
+      <div id="documentsPanel"></div>
     </div>
 
     <!-- History View -->
@@ -189,7 +221,9 @@
             <div class="template-editor-fields">
               <input type="text" id="templateNameInput" placeholder="Template name" />
               <input type="text" id="templateSubjectInput" placeholder="Subject" />
-              <textarea id="templateBodyInput" rows="5" placeholder="Message body"></textarea>
+              <textarea id="templateBodyInput" rows="5" placeholder="Message body (Markdown)"></textarea>
+              <div id="templateAttachments"></div>
+              <input type="text" id="templateResumeLinkInput" placeholder="Resume link (optional) — https://…" />
             </div>
             <div id="unsavedIndicator" class="unsaved-indicator hidden">
               <span class="unsaved-dot"></span> Unsaved changes
@@ -231,7 +265,7 @@
         <section class="settings-group card">
           <h4 class="settings-group-title">About</h4>
           <div class="about-info">
-            <p><strong>Version:</strong> 1.1.0</p>
+            <p><strong>Version:</strong> 1.2.0</p>
             <p><strong>Description:</strong> LinkedIn search email collection tool.</p>
             <p>
               <a href="https://github.com/superaze/extensions" target="_blank" rel="noopener noreferrer" class="privacy-link">
@@ -250,6 +284,10 @@
   <script src="assets/js/collection-utils.js"></script>
   <script src="assets/js/ui/icons.js"></script>
   <script src="assets/js/ui/toast.js"></script>
+  <script src="assets/js/attachments.js"></script>
+  <script src="assets/js/ui/doc-ui.js"></script>
+  <script src="assets/js/markdown.js"></script>
+  <script src="assets/js/ui/md-editor.js"></script>
   <script src="assets/js/mail-clients.js"></script>
   <script src="assets/js/outreach-templates.js"></script>
   <script src="assets/js/popup.js"></script>

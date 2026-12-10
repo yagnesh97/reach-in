@@ -96,7 +96,7 @@ const CollectionFlowManager = (function () {
     });
   }
 
-  async function complete(tabId, emails, intent) {
+  async function complete(tabId, emails, intent, totalFound = 0) {
     const keywords = intent?.keywords || "";
 
     if (emails.length > 0) {
@@ -118,12 +118,38 @@ const CollectionFlowManager = (function () {
         collectionIntent: null,
         collectionError: "",
         activeCollectionTabId: null,
-        collectionNoEmails: true,
+        collectionNoEmails:
+          totalFound > 0
+            ? "All emails found were already collected earlier."
+            : true,
       });
     }
 
     chrome.storage.local.remove("scrollProgress");
     clearPendingPopup(tabId);
+  }
+
+  const CONTENT_SCRIPT_FILES = [
+    "assets/js/collection-utils.js",
+    "assets/js/content.js",
+  ];
+
+  // Tabs opened before install/update have no content script. Inject it if missing.
+  async function ensureContentScript(tabId) {
+    try {
+      const [probe] = await chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => Boolean(window.__linkedinEmailCollectorInitialized),
+      });
+      if (probe?.result) return true;
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: CONTENT_SCRIPT_FILES,
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function sendCollectMessage(tabId, intent, scrollSpeed, retry) {
@@ -138,6 +164,7 @@ const CollectionFlowManager = (function () {
     chrome.tabs.sendMessage(tabId, payload, async (response) => {
       if (chrome.runtime.lastError) {
         if (retry) {
+          await ensureContentScript(tabId);
           setTimeout(() => {
             sendCollectMessage(tabId, intent, scrollSpeed, false);
           }, COLLECTION_START_DELAY_MS);
@@ -152,7 +179,7 @@ const CollectionFlowManager = (function () {
         response && Array.isArray(response.emails) ? response.emails : [];
 
       chrome.storage.local.remove("scrollProgress");
-      await complete(tabId, emails, intent);
+      await complete(tabId, emails, intent, response?.totalFound || 0);
     });
   }
 
@@ -484,6 +511,24 @@ const CollectionFlowManager = (function () {
     return tabs[tabs.length - 1];
   }
 
+  // Make a tab (and its window) the visible one. Background tabs are throttled
+  // and LinkedIn will not load more posts while hidden.
+  function focusTab(tab) {
+    return new Promise((resolve) => {
+      chrome.tabs.update(tab.id, { active: true }, () => {
+        void chrome.runtime.lastError;
+        if (tab.windowId == null) {
+          resolve();
+          return;
+        }
+        chrome.windows.update(tab.windowId, { focused: true }, () => {
+          void chrome.runtime.lastError;
+          resolve();
+        });
+      });
+    });
+  }
+
   async function resolveTargetTab(params) {
     if (params.tabId != null) {
       if (isLinkedInUrl(params.tabUrl)) {
@@ -530,7 +575,7 @@ const CollectionFlowManager = (function () {
 
     await setFlowState({
       keywords,
-      scrollCount,
+      scrollCount: normalizeScrollCount(scrollCount),
       excludeKeywords,
       collectedEmails: [],
       collectionError: "",
@@ -546,6 +591,11 @@ const CollectionFlowManager = (function () {
       if (existing) {
         targetTab = existing;
         url = existing.url || "";
+        await focusTab(existing);
+        // Switching tabs closes the popup and no page load follows, so the
+        // tab-complete hook never fires. Ask for the popup explicitly.
+        schedulePopupReopen(existing.id);
+        tryOpenPopup(existing.id);
       }
     }
 
@@ -554,7 +604,7 @@ const CollectionFlowManager = (function () {
     const baseIntent = {
       keywords: keywords.trim(),
       processedKeywords,
-      scrollCount: parseInt(scrollCount || "20", 10),
+      scrollCount: normalizeScrollCount(scrollCount),
       excludeKeywords: excludeKeywords || "",
       includeUnique: includeUnique !== false,
       searchUrl,

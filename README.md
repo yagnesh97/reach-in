@@ -24,6 +24,9 @@ All data processing happens locally in the browser. ReachIn does not send or sto
 - Built-in history of previous collections
 - One-click copy to clipboard
 - Outreach generator with templates and multi-client draft composer (Gmail, Outlook, mailto — local-only, no APIs)
+- Markdown message editor with toolbar, live preview and a full-tab editor (`editor.html`) for writing templates
+- Document library: upload your resume and other files once, attach several to each template, and download them with one click when you send (files stay in your browser)
+- Copy messages as formatted text (paste into Gmail/Outlook with bold, links and lists intact) or as raw Markdown
 - One-click smart collection: enter keywords, click Collect once — navigation and collection run in background
 - Light, dark, and system themes
 - Fully local data storage (no external APIs)
@@ -90,9 +93,10 @@ See [`docs/LOCAL_DEVELOPMENT.md`](./docs/LOCAL_DEVELOPMENT.md) for debugging and
 |----------------|--------|
 | `storage`      | Store user settings, history, and cached emails locally |
 | `activeTab`    | Access the currently active LinkedIn tab |
-| `scripting`    | Inject the content script when collection starts |
+| `scripting`    | Inject the content script into a LinkedIn tab that was open before the extension was installed or updated |
+| `tabs`         | Read tab URLs to detect whether you are on LinkedIn, and open or navigate the LinkedIn search tab |
 
-ReachIn does **not** access background tabs or monitor browsing activity.
+ReachIn only reads tab URLs to decide where to run a collection. It does not read page content outside LinkedIn or monitor browsing activity.
 
 ---
 

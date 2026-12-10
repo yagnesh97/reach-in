@@ -23,6 +23,16 @@ const COLLECTION_START_DELAY_MS = 1500;
 const PAGE_READY_INITIAL_DELAY_MS = 2000;
 const PAGE_READY_POLL_INTERVAL_MS = 2000;
 
+const MIN_SCROLL_COUNT = 1;
+const MAX_SCROLL_COUNT = 200;
+const DEFAULT_SCROLL_COUNT = 20;
+
+function normalizeScrollCount(value) {
+  const n = parseInt(value, 10);
+  if (Number.isNaN(n)) return DEFAULT_SCROLL_COUNT;
+  return Math.min(MAX_SCROLL_COUNT, Math.max(MIN_SCROLL_COUNT, n));
+}
+
 function processKeywords(input) {
   const keywords = input
     .split(",")

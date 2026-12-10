@@ -52,6 +52,19 @@ function buildMailDraftUrl(client, { bcc, subject, body }) {
   }
 }
 
+const MAX_DRAFT_URL_LENGTH = 7000;
+
+// Builds a draft URL, dropping trailing recipients if the link would be too long.
+function buildMailDraftUrlLimited(client, { bcc, subject, body }) {
+  let list = Array.isArray(bcc) ? bcc.slice() : [];
+  let url = buildMailDraftUrl(client, { bcc: list, subject, body });
+  while (url.length > MAX_DRAFT_URL_LENGTH && list.length > 1) {
+    list = list.slice(0, Math.max(1, Math.floor(list.length * 0.9)));
+    url = buildMailDraftUrl(client, { bcc: list, subject, body });
+  }
+  return { url, included: list.length, total: Array.isArray(bcc) ? bcc.length : 0 };
+}
+
 function getMailClientDraftLabel(client) {
   const name = MAIL_CLIENT_LABELS[client] || MAIL_CLIENT_LABELS.gmail;
   return `Open ${name} Draft`;

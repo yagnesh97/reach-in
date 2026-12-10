@@ -6,15 +6,9 @@ Prioritized engineering debt, risks, and recommended improvements.
 
 ## Critical
 
-### Missing Icon Assets
+### ~~Missing Icon Assets~~ (Resolved)
 
-**Issue:** `manifest.json` references four PNG icons under `assets/icons/` that do not exist in the repository.
-
-**Impact:** Chrome Web Store submission will fail. Extension displays default puzzle piece icon.
-
-**Files:** `manifest.json:7-11, 15-19`
-
-**Recommendation:** Create or add icon-16, icon-32, icon-48, icon-128 PNG files before any store submission.
+**Resolution:** Icons exist under `assets/icons/` (16/32/48/128).
 
 ---
 
@@ -43,29 +37,9 @@ Prioritized engineering debt, risks, and recommended improvements.
 
 ## Medium
 
-### Dead Message Handlers
+### ~~Dead Message Handlers / Duplicate Injection~~ (Resolved)
 
-**Issue:** Three message actions are implemented but never called:
-
-| Action | Handler Location | Purpose |
-|--------|-----------------|---------|
-| `updateState` | `background.js:41-46` | Generic storage write |
-| `getState` | `background.js:48-53` | Generic storage read |
-| `clearCache` | `content.js:33-36` | Clear cached emails |
-
-**Impact:** Code confusion, maintenance burden, larger attack surface.
-
-**Recommendation:** Remove unused handlers or wire them up if planned for future use.
-
-### Duplicate Content Script Injection
-
-**Issue:** Content script is registered in manifest (auto-inject) AND programmatically injected via `chrome.scripting.executeScript` on every collection.
-
-**Impact:** Unnecessary API call; init guard prevents actual double-execution but adds complexity.
-
-**Files:** `manifest.json:25-29`, `popup.js:528-532`, `content.js:4-7`
-
-**Recommendation:** Rely on manifest injection alone if reliable; keep programmatic injection as fallback with clear comment explaining why.
+**Resolution:** `updateState`, `getState`, `clearCache` handlers and programmatic `executeScript` injection were removed. `scripting` is used only as a fallback: `ensureContentScript()` injects the content script into LinkedIn tabs opened before install/update.
 
 ### `statusText` Storage Key Unused
 
@@ -87,15 +61,9 @@ Prioritized engineering debt, risks, and recommended improvements.
 
 ## Low
 
-### No Clipboard Error Handling
+### ~~No Clipboard Error Handling~~ (Resolved)
 
-**Issue:** `navigator.clipboard.writeText()` calls have no `.catch()` handler.
-
-**Impact:** Silent failure if clipboard permission denied.
-
-**Files:** `popup.js:606-611`, `popup.js:711-714`
-
-**Recommendation:** Add error handling with user-facing status message.
+**Resolution:** Copy actions now show an error message on failure.
 
 ### No Automated Tests
 
@@ -143,7 +111,6 @@ Prioritized engineering debt, risks, and recommended improvements.
 
 | Risk | Severity | Mitigation |
 |------|----------|------------|
-| Missing icons | Critical | Add icon assets |
 | LinkedIn scraping concern | High | Document public-data-only scope in listing |
 | Permission justification | Medium | Document in store listing (see [`PRIVACY_AND_SECURITY.md`](PRIVACY_AND_SECURITY.md)) |
 | No hosted privacy policy | Medium | Host `PRIVACY.md` at public URL |
@@ -188,3 +155,11 @@ Prioritized engineering debt, risks, and recommended improvements.
 - [Operations](OPERATIONS.md)
 - [Privacy and Security](PRIVACY_AND_SECURITY.md)
 - [Code Guidelines](CODE_GUIDELINES.md)
+
+## Resolved in latest pass
+
+- Content-script unique-email cache now syncs with `chrome.storage` (fixes "Clear All Data" leaving stale cache).
+- "All emails already collected" is reported separately from "No emails found".
+- Email regex no longer accepts `|` in the TLD.
+- Mail drafts are trimmed to fit URL length limits (remaining recipients available via Copy).
+- Keyword helpers de-duplicated: `collection-utils.js` is now loaded by the content script.

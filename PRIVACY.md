@@ -19,6 +19,7 @@ The extension may process the following data **locally in the user’s browser**
 - Search keywords entered by the user
 - Extension settings (theme, scroll speed, preferences)
 - Optional local history of collected emails
+- Email templates and documents (such as a resume) the user chooses to upload for outreach
 
 ---
 
@@ -26,7 +27,9 @@ The extension may process the following data **locally in the user’s browser**
 
 All data is stored using Chrome’s local storage API:
 
-- `chrome.storage.local`
+- `chrome.storage.local` (settings, history, templates)
+- Browser IndexedDB (uploaded documents)
+- Uploaded documents are stored only in the browser and are never uploaded or sent anywhere; they are saved to the user’s Downloads folder only when the user clicks Download
 - Data remains on the user’s device
 - Data can be cleared at any time from the extension settings
 
@@ -62,7 +65,8 @@ ReachIn requests only the minimum permissions required for functionality:
 
 - **storage** – to save settings and local history
 - **activeTab** – to access the currently active LinkedIn tab
-- **scripting** – to inject scripts when the user initiates collection
+- **tabs** – to read tab URLs and open or navigate the LinkedIn search tab
+- **scripting** – to inject the collection script into a LinkedIn tab that was open before the extension was installed or updated
 
 The extension does not run background scraping or monitor browsing behavior.
 

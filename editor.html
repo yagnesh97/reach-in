@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReachIn — Template Editor</title>
+  <link rel="stylesheet" href="assets/css/popup.css" />
+  <link rel="stylesheet" href="assets/css/editor.css" />
+</head>
+<body>
+  <main class="editor-page">
+    <header class="editor-header">
+      <h2>Template Editor</h2>
+      <p class="editor-sub">Write your email in Markdown. Templates are saved locally and shared with the ReachIn popup.</p>
+    </header>
+
+    <nav class="editor-tabs" role="tablist">
+      <button id="tabTemplates" class="editor-tab is-active" type="button" role="tab">Templates</button>
+      <button id="tabDocuments" class="editor-tab" type="button" role="tab">Documents</button>
+    </nav>
+
+    <section id="documentsTab" class="card editor-card hidden">
+      <div class="card-body editor-body">
+        <div id="documentsPanel"></div>
+      </div>
+    </section>
+
+    <section id="templatesTab" class="card editor-card">
+      <div class="card-body editor-body">
+        <div class="setting-row">
+          <label class="setting-label" for="templateSelect">Template</label>
+          <select id="templateSelect" class="setting-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="templateName">Name</label>
+          <input type="text" id="templateName" placeholder="Template name" />
+        </div>
+
+        <div class="form-group">
+          <label for="templateSubject">Subject</label>
+          <input type="text" id="templateSubject" placeholder="Subject" />
+        </div>
+
+        <div class="form-group">
+          <label for="templateBody">Message</label>
+          <textarea id="templateBody" rows="16" placeholder="Write your message in Markdown…"></textarea>
+          <div class="input-hint">**bold**, *italic*, [text](https://link), "- " for bullets, "1. " for numbered lists. Ctrl/Cmd+B, I, K work too.</div>
+        </div>
+
+        <div id="templateAttachments"></div>
+        <div class="form-group">
+          <label for="templateResumeLink">Resume link (optional)</label>
+          <input type="text" id="templateResumeLink" placeholder="https://drive.google.com/…" />
+          <div class="input-hint">Added to the end of the message as “Resume: link” when you compose an email.</div>
+        </div>
+
+        <div id="unsavedIndicator" class="unsaved-indicator hidden">
+          <span class="unsaved-dot"></span> Unsaved changes
+        </div>
+
+        <div class="editor-actions">
+          <button id="saveButton" class="btn btn-primary" type="button" disabled><span id="saveIcon"></span><span>Save</span></button>
+          <button id="addButton" class="btn btn-secondary" type="button"><span id="addIcon"></span><span>Add New</span></button>
+          <button id="deleteButton" class="btn btn-danger" type="button"><span id="deleteIcon"></span><span>Delete</span></button>
+          <button id="resetButton" class="btn btn-secondary" type="button"><span id="resetIcon"></span><span>Reset</span></button>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="editor-actions">
+          <button id="copyPlainButton" class="btn btn-secondary" type="button"><span id="copyPlainIcon"></span><span>Copy plain text</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="assets/js/ui/icons.js"></script>
+  <script src="assets/js/ui/toast.js"></script>
+  <script src="assets/js/attachments.js"></script>
+  <script src="assets/js/ui/doc-ui.js"></script>
+  <script src="assets/js/markdown.js"></script>
+  <script src="assets/js/ui/md-editor.js"></script>
+  <script src="assets/js/outreach-templates.js"></script>
+  <script src="assets/js/editor.js"></script>
+</body>
+</html>
